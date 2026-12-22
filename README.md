@@ -105,8 +105,8 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
 
 - Essayé ici : lecture et validation du script, montage complet (images, clips, fondus, sous-titres, voix, musique), format demandé par
   Instagram, et le carnet 1 joué cellule par cellule avec un faux Google Drive.
-- Une vraie image, faite par Z-Image-Turbo, passée dans le montage.
+- Une vraie image et un vrai clip, faits par ces modèles, enchaînés par un fondu dans le montage.
 - Les carnets d'images et de clips : refus d'un script non validé, choix des plans, reprise. Les deux modèles ont calculé une vraie image
   et un vrai clip, mais sur processeur.
-- Pas encore essayé : la carte T4 de Colab et son temps réel, la qualité soignée des clips, le vrai Google Drive, un vrai clip dans le
-  montage, une vraie voix. Détail : `docs/RESULTATS-IA.md`.
+- Pas encore essayé : la carte T4 de Colab et son temps réel, la qualité soignée des clips, le vrai Google Drive, une
+  vraie voix. Détail : `docs/RESULTATS-IA.md`.

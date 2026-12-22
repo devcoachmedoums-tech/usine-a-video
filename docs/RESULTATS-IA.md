@@ -20,7 +20,7 @@
 
 ## Essais
 Faits sur processeur, sans carte graphique, avec les vrais fichiers des modèles.
-- Clips : 5 secondes complètes calculées (121 images, 448 x 832) sur la scène du carnet et du rideau. Images regardées au début et au milieu : couleurs justes, objets stables, rideau qui bouge un peu.
+- Clips : 5 secondes complètes calculées (121 images, 448 x 832) sur la scène du carnet et du rideau. Une image par seconde regardée : couleurs justes, objets stables, rideau qui s'ouvre doucement. Défauts : des stylos en trop, un peu flous. Il a été calculé en bfloat16, plus lent ; le réglage rapide du carnet (float16) a été essayé avec succès, sur 17 images seulement.
 - Clips trop courts : à 17 images au lieu de 121, les couleurs sont fausses. Garder 121 images.
 - Images : une scène en 512 x 896, très propre. Seul défaut vu : le téléphone est face visible alors que la description disait face cachée.
 - Panne trouvée et corrigée : le réglage rapide de la carte T4 (float16) donnait une image noire. Le carnet divise maintenant par 32 la sortie des couches en cause. L'image est revenue, quasi identique à celle du calcul de référence.
