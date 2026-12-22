@@ -1,0 +1,18 @@
+Titre : Essai technique
+Durée : 12
+Transition : fondu
+
+[image 4]
+Partie : premier plan
+Image : A steaming cup on a wooden table, warm golden morning light, no people
+Texte : Texte d'essai numéro un. Il sert à régler les sous-titres.
+
+[clip 4]
+Partie : deuxième plan
+Image : Slow waves on an empty beach at sunset, golden light, no people
+Texte : Texte d'essai numéro deux, avec des accents : é, è, ç, œ.
+
+[image 4]
+Partie : dernier plan
+Image : An open window, linen curtains moving in the breeze, no people
+Texte : Fin de l'essai.
