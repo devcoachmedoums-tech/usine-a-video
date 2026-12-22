@@ -10,8 +10,7 @@ Rien ne se publie d'ici, rien ne se paie d'ici, et aucun plan ne se fabrique ava
 | Étape | Où | Carte graphique |
 | --- | --- | --- |
 | 1. Écrire et valider le script | `colab/1-script-et-montage.ipynb` | non |
-| 2. Fabriquer les clips | `colab/3-clips.ipynb` | oui, la T4 gratuite de Colab |
-| 2 bis. Fabriquer les images | `colab/2-images.ipynb`, en cours d'essai, pas encore ici | oui |
+| 2. Fabriquer les images et les clips | `colab/2-images.ipynb`, `colab/3-clips.ipynb` | oui, la T4 gratuite de Colab |
 | 3. Monter la vidéo | `colab/1-script-et-montage.ipynb` | non |
 | 4. Regarder, puis publier à la main | Instagram | non |
 
@@ -43,7 +42,7 @@ Texte : Texte d'essai numéro deux.
 
 ## Un essai libre
 
-Le carnet des clips sait aussi jouer des scènes d'essai, sans script, pour juger un modèle. Elles vont dans `usine-a-video/essais`, à
+Ces deux carnets savent aussi jouer des scènes d'essai, sans script, pour juger un modèle. Elles vont dans `usine-a-video/essais`, à
 part : le montage ne lit jamais ce dossier.
 
 ## Le dossier d'une vidéo
@@ -106,6 +105,8 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
 
 - Essayé ici : lecture et validation du script, montage complet (images, clips, fondus, sous-titres, voix, musique), format demandé par
   Instagram, et le carnet 1 joué cellule par cellule avec un faux Google Drive.
-- Le carnet des clips : les réglages, le refus d'un script non validé et la reprise après coupure, avec un faux Drive. Le modèle a
-  calculé un vrai clip de 5 secondes, mais sur processeur : ni la carte T4, ni le temps réel, ni la qualité soignée ne sont prouvés.
-- Pas encore essayé : le vrai Google Colab, de vraies images et de vrais clips dans le montage, une vraie voix.
+- Une vraie image, faite par Z-Image-Turbo, passée dans le montage.
+- Les carnets d'images et de clips : refus d'un script non validé, choix des plans, reprise. Les deux modèles ont calculé une vraie image
+  et un vrai clip, mais sur processeur.
+- Pas encore essayé : la carte T4 de Colab et son temps réel, la qualité soignée des clips, le vrai Google Drive, un vrai clip dans le
+  montage, une vraie voix. Détail : `docs/RESULTATS-IA.md`.

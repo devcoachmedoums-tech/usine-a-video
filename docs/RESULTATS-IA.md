@@ -1,0 +1,33 @@
+# IA images et vidéos : choix et essais du 22 décembre 2026
+
+## Ce qu'on utilise
+| Besoin | Modèle | Licence | Où |
+|---|---|---|---|
+| Clips de 5 s, sans son | FastWan 2.2 5B (FastVideo), sur la base de Wan 2.2 5B (Alibaba) | Apache 2.0, usage commercial permis | Colab gratuit, carnet `colab/3-clips.ipynb` |
+| Images | Z-Image-Turbo (Alibaba) | Apache 2.0, usage commercial permis | Colab gratuit, carnet `colab/2-images.ipynb` |
+| Scripts, invites, contrôle des clips | Qwen4-35B-A3B (Alibaba), par OpenRouter | Apache 2.0 | Pas encore branché. Il lit images et vidéos, il ne répond qu'en texte |
+| Écarté pour l’instant par Djalil, trop cher | Muse Video 2 (Meta), par OpenRouter | API | 0,08 $ la seconde, 720p, avec son, 4 à 30 s |
+
+## Ce qu'on n'utilise pas, et pourquoi
+- `quanhaol/Wan2.2-TI2V-5B-Turbo` et ses copies GGUF : le dépôt d'origine est en CC BY-NC-SA, usage commercial interdit, même si une copie affiche « Apache ».
+- Qwen-Image-2.1 : licence de recherche, usage commercial interdit sans accord. Qwen-Image-2512 est libre, mais ses fichiers pèsent 57 Go : trop lourd pour le Colab gratuit.
+- MiniMax H3 et HunyuanVideo 1.5 : leur licence exclut l'Union européenne.
+- LTX-2.5 : demande 32 Go de mémoire graphique. Kandinsky 6 Lite : 46 Go de mémoire vive mesurés. Le Colab gratuit offre 16 Go et environ 12,7 Go.
+
+## Règles de Colab gratuit
+- 12 heures au plus, souvent moins, carte T4 non garantie, coupure possible à tout moment ([FAQ](https://research.google.com/colaboratory/faq.html)).
+- Pas de contrôle à distance, pas de travail mené surtout par une interface web ajoutée, pas de service hébergé. Une personne ouvre donc le carnet et le lance. Pas d'agent branché dessus jour et nuit.
+
+## Essais
+Faits sur processeur, sans carte graphique, avec les vrais fichiers des modèles.
+- Clips : 5 secondes complètes calculées (121 images, 448 x 832) sur la scène du carnet et du rideau. Images regardées au début et au milieu : couleurs justes, objets stables, rideau qui bouge un peu.
+- Clips trop courts : à 17 images au lieu de 121, les couleurs sont fausses. Garder 121 images.
+- Images : une scène en 512 x 896, très propre. Seul défaut vu : le téléphone est face visible alors que la description disait face cachée.
+- Panne trouvée et corrigée : le réglage rapide de la carte T4 (float16) donnait une image noire. Le carnet divise maintenant par 32 la sortie des couches en cause. L'image est revenue, quasi identique à celle du calcul de référence.
+- Carnet des clips avec un faux Drive et de petits modèles : script non validé refusé, seuls les plans « clip » manquants sont fabriqués, une relance ne refait rien. Le carnet des images partage ce code ; ses étapes ont été jouées en essai libre, pas sur une fiche.
+
+## Pas encore prouvé
+- Rien n'a tourné sur une vraie carte T4 : ni la mémoire, ni le temps. Estimation à vérifier au premier clip : 2 à 4 minutes en 448 x 832, 5 à 10 minutes en 704 x 1280, plus 10 à 20 minutes de téléchargement par session. Une image : environ une minute.
+- L'accès réel à Google Drive depuis le carnet : simulé ici par un dossier.
+- La qualité soignée (704 x 1280) n'a pas été essayée.
+- Un clip et une image seulement ont été regardés : la qualité des autres scènes reste à juger.

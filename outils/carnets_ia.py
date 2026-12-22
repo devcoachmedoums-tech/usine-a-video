@@ -309,9 +309,16 @@ del encodeur, lecture
 vider()
 
 # Ensuite le modèle qui dessine, rangé en 8 bits pour laisser de la place.
-CALCUL = torch.bfloat16
+CALCUL = torch.float16
 dessinateur = ZImageTransformer2DModel.from_pretrained(**Z, subfolder="transformer", torch_dtype=CALCUL, device_map=CARTE)
 dessinateur.enable_layerwise_casting(storage_dtype=torch.float8_e4m3fn, compute_dtype=CALCUL)
+# La carte T4 calcule quatre fois plus vite en float16, mais certaines couches y dépassent le maximum et donnent une image noire.
+# Leur sortie passe juste après dans une normalisation, qui ignore l'échelle : on la divise par 32 sans changer l'image.
+for nom, couche in dessinateur.named_modules():
+    if nom.endswith("feed_forward.w3"):
+        couche.register_forward_hook(lambda couche, entree, sortie: sortie / 32)
+    elif nom.endswith("to_out.0"):
+        couche.register_forward_pre_hook(lambda couche, entree: (entree[0] / 32,))
 atelier = ZImagePipeline.from_pretrained(**Z, transformer=dessinateur, text_encoder=None, tokenizer=None, torch_dtype=torch.float32)
 atelier.vae.to(CARTE)
 atelier.vae.enable_tiling()
@@ -351,7 +358,7 @@ display(HTML('<div style="display:flex;flex-wrap:wrap;gap:12px">' + "".join(bloc
 print(len(faites), "image(s). Au plus 24 sont montrées ici, le reste est dans Drive.")
 ''',
  credits="Modèle : [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), licence Apache 2.0.")
-CARNETS = {"3-clips.ipynb": clips}
+CARNETS = {"2-images.ipynb": images, "3-clips.ipynb": clips}
 
 if __name__ == "__main__":
     for nom, contenu in CARNETS.items():

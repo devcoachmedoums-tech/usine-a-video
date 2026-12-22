@@ -2,7 +2,7 @@
 
 - Lis `README.md` d'abord. Interface et messages en français simple, qui tutoie.
 - Aucun plan ne se fabrique sans `projet.exiger_valide(dossier)`. N'ajoute jamais de passage à côté. Seule exception :
-  les scènes d'essai du carnet des clips, rangées dans `essais`, que le montage ne lit pas.
+  les scènes d'essai des carnets d'images et de clips, rangées dans `essais`, que le montage ne lit pas.
 - La structure des scripts vient de Djalil : ne l'invente pas.
 - `usine/projet.py` reste sans dépendance et lisible seul : les carnets d'images et de clips le recopient.
 - Après un changement dans `usine/` : `python3 outils/carnet.py`, `python3 outils/carnets_ia.py`, puis `python3 -m unittest`.
