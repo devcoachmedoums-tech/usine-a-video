@@ -10,7 +10,8 @@ Rien ne se publie d'ici, rien ne se paie d'ici, et aucun plan ne se fabrique ava
 | Étape | Où | Carte graphique |
 | --- | --- | --- |
 | 1. Écrire et valider le script | `colab/1-script-et-montage.ipynb` | non |
-| 2. Fabriquer les images et les clips | carnets à part, à ajouter dans `colab/` | oui, celle de Colab |
+| 2. Fabriquer les clips | `colab/3-clips.ipynb` | oui, la T4 gratuite de Colab |
+| 2 bis. Fabriquer les images | `colab/2-images.ipynb`, en cours d'essai, pas encore ici | oui |
 | 3. Monter la vidéo | `colab/1-script-et-montage.ipynb` | non |
 | 4. Regarder, puis publier à la main | Instagram | non |
 
@@ -39,6 +40,11 @@ Texte : Texte d'essai numéro deux.
 - `Texte` est affiché en sous-titres, et dit si une voix est posée.
 - Un clip dure 6 secondes au plus. Le total doit tomber à 10 % près de la durée demandée. Un texte trop long pour son plan est refusé.
 - Changer un mot, une image ou une durée après la validation l'annule : il faut relire et valider de nouveau.
+
+## Un essai libre
+
+Le carnet des clips sait aussi jouer des scènes d'essai, sans script, pour juger un modèle. Elles vont dans `usine-a-video/essais`, à
+part : le montage ne lit jamais ce dossier.
 
 ## Le dossier d'une vidéo
 
@@ -90,6 +96,7 @@ python3 -m usine valider videos/essai-technique --par Prénom --relu --aucune-pe
 python3 -m usine monter videos/essai-technique
 
 python3 outils/carnet.py       # refait le carnet 1 après un changement dans usine/
+python3 outils/carnets_ia.py   # refait les carnets d'images et de clips
 python3 -m unittest            # les essais, sans réseau ni modèle
 ```
 
@@ -99,4 +106,6 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
 
 - Essayé ici : lecture et validation du script, montage complet (images, clips, fondus, sous-titres, voix, musique), format demandé par
   Instagram, et le carnet 1 joué cellule par cellule avec un faux Google Drive.
+- Le carnet des clips : les réglages, le refus d'un script non validé et la reprise après coupure, avec un faux Drive. Le modèle a
+  calculé un vrai clip de 5 secondes, mais sur processeur : ni la carte T4, ni le temps réel, ni la qualité soignée ne sont prouvés.
 - Pas encore essayé : le vrai Google Colab, de vraies images et de vrais clips dans le montage, une vraie voix.
