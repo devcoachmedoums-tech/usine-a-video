@@ -25,9 +25,9 @@ Faits sur processeur, sans carte graphique, avec les vrais fichiers des modèles
 - Images : une scène en 512 x 896, très propre. Seul défaut vu : le téléphone est face visible alors que la description disait face cachée.
 - Panne trouvée et corrigée : le réglage rapide de la carte T4 (float16) donnait une image noire. Le carnet divise maintenant par 32 la sortie des couches en cause. L'image est revenue, quasi identique à celle du calcul de référence.
 - Carnet des clips avec un faux Drive et de petits modèles : script non validé refusé, seuls les plans « clip » manquants sont fabriqués, une relance ne refait rien. Le carnet des images partage ce code ; ses étapes ont été jouées en essai libre, pas sur une fiche.
-- Images sur le vrai Colab de Djalil, le 22 décembre : deux scènes en 864 x 1536, nettes, rangées dans Drive avec le journal. La pluie au crépuscule est sortie en bleu : la scène d'essai demande maintenant des tons bruns et or.
+- Images sur le vrai Colab de Djalil, le 22 décembre : deux scènes en 864 x 1536, nettes, 0,9 minute par image, rangées dans Drive avec le journal. La pluie au crépuscule est sortie en bleu : la scène d'essai demande maintenant des tons bruns et or.
 
 ## Pas encore prouvé
-- Les clips n'ont pas encore tourné sur une vraie carte T4 : ni la mémoire, ni le temps. Estimation à vérifier au premier clip : 2 à 4 minutes en 448 x 832, 5 à 10 minutes en 704 x 1280, plus 10 à 20 minutes de téléchargement par session. Une image : environ une minute.
+- Les clips n'ont pas encore tourné sur une vraie carte T4 : ni la mémoire, ni le temps. Estimation à vérifier au premier clip : 2 à 4 minutes en 448 x 832, 5 à 10 minutes en 704 x 1280, plus 10 à 20 minutes de téléchargement par session.
 - La qualité soignée (704 x 1280) n'a pas été essayée.
 - Un clip et trois images seulement ont été regardés : la qualité des autres scènes reste à juger.
