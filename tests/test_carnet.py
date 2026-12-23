@@ -10,8 +10,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from outils import carnet
+from outils import carnet, carnets_ia
 from tests.test_usine import lavfi
+from usine import projet, script
 
 
 class Carnet(unittest.TestCase):
@@ -70,6 +71,43 @@ class Carnet(unittest.TestCase):
                 del sys.modules[nom]
             sys.modules.update(gardes)
         self.assertEqual(montre, [str(dossier / 'sortie/video.mp4')], dit.getvalue())
+
+
+class CarnetsIA(unittest.TestCase):
+    def test_a_jour_et_lisibles(self):
+        for nom, contenu in carnets_ia.CARNETS.items():
+            with self.subTest(nom):
+                texte = (carnet.RACINE / 'colab' / nom).read_text(encoding='utf-8')
+                self.assertEqual(texte, carnets_ia.carnet(nom, contenu), 'Relance : python3 outils/carnets_ia.py')
+                code = [''.join(c['source']) for c in json.loads(texte)['cells'] if c['cell_type'] == 'code']
+                for rang, source in enumerate(code):
+                    compile(source.removeprefix('%%writefile controle_script.py\n'), f'{nom}, cellule {rang}', 'exec')
+
+    def test_un_script_non_valide_arrete_le_carnet(self):
+        temporaire = tempfile.TemporaryDirectory()
+        self.addCleanup(temporaire.cleanup)
+        usine = Path(temporaire.name)
+        fiche = script.lire_script((carnet.RACINE / 'exemples/script-essai.txt').read_text(encoding='utf-8'))
+        projet.ecrire(usine / 'essai-technique', fiche)
+        for nom, contenu in carnets_ia.CARNETS.items():
+            code = next(
+                ''.join(c['source']) for c in json.loads(carnets_ia.carnet(nom, contenu))['cells']
+                if ''.join(c['source']).startswith('#@title 4.')
+            )
+            # Le choix des plans seulement : la suite charge l'IA.
+            choix = code[code.index('A_FAIRE = []'):code.index('print(len(A_FAIRE)')]
+            espace = {
+                'VIDEO': 'essai-technique', 'USINE': usine, 'VERSION': 1, 'Refus': projet.Refus, 'est_id': projet.est_id,
+                'exiger_valide': projet.exiger_valide, 'manquants': projet.manquants,
+            }
+            with self.subTest(nom), self.assertRaisesRegex(SystemExit, "n'est pas validé"):
+                exec(choix, espace)
+            projet.valider(usine / 'essai-technique', 'Essai', relu=True, personne_reelle=False)
+            exec(choix, espace)
+            sorte = contenu['type']
+            attendus = [p['id'] + contenu['ext'] for p in fiche['plans'] if p['type'] == sorte]
+            self.assertEqual([p['fichier'].name for p in espace['A_FAIRE']], attendus)
+            projet.ecrire(usine / 'essai-technique', fiche)
 
 
 if __name__ == '__main__':
