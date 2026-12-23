@@ -182,7 +182,7 @@ print("Terminé.")
     }
     return json.dumps(nb, ensure_ascii=False, indent=1) + "\n"
 
-S = [("Rupture", "A smartphone lying face down on a wooden bedside table at night, warm lamp light, soft shadows{0}, cinematic, shallow depth of field", "slow camera push in"),
+S = [("Rupture", "A switched-off smartphone with a dark screen on a wooden bedside table at night, warm lamp light, soft shadows, brown and gold color palette{0}, cinematic, shallow depth of field", "slow camera push in"),
  ("Rupture", "Rain running down a window in the evening, warm amber street lights blurred behind the glass, brown and gold color palette{0}, melancholic and calm, cinematic", "static camera"),
  ("Dépendance affective", "A steaming cup of tea next to a phone on a kitchen table, morning light{0}, warm brown and gold tones, cinematic", "static camera"),
  ("Dépendance affective", "A pair of shoes and a bag waiting beside an open front door, sunlight entering the hallway{0}, cinematic", "slow camera move toward the light"),

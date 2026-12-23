@@ -110,4 +110,6 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
 - Les carnets d'images et de clips : refus d'un script non validé, choix des plans, reprise. Les deux modèles ont calculé une vraie image
   et un vrai clip, mais sur processeur.
 - Le carnet des images, sur le vrai Google Colab de Djalil, le 22 décembre 2026 : deux images de 864 x 1536, rangées dans son Google Drive.
-- Pas encore essayé : les clips sur Colab et leur temps réel, leur qualité soignée, une vraie voix. Détail : `docs/RESULTATS-IA.md`.
+- Le carnet des clips, sur le même Colab, le 23 décembre : un clip de 5 secondes en 2,6 minutes, qualité rapide.
+- Pas encore essayé : les carnets d'images et de clips sur une vraie fiche, le carnet 1 sur le vrai Colab, la qualité soignée des clips,
+  une vraie voix. Détail : `docs/RESULTATS-IA.md`.
