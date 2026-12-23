@@ -19,15 +19,15 @@
 - Pas de contrôle à distance, pas de travail mené surtout par une interface web ajoutée, pas de service hébergé. Une personne ouvre donc le carnet et le lance. Pas d'agent branché dessus jour et nuit.
 
 ## Essais
-Faits sur processeur, sans carte graphique, avec les vrais fichiers des modèles.
+Faits sur processeur, sans carte graphique, avec les vrais fichiers des modèles, sauf le dernier.
 - Clips : 5 secondes complètes calculées (121 images, 448 x 832) sur la scène du carnet et du rideau. Une image par seconde regardée : couleurs justes, objets stables, rideau qui s'ouvre doucement. Défauts : des stylos en trop, un peu flous. Il a été calculé en bfloat16, plus lent ; le réglage rapide du carnet (float16) a été essayé avec succès, sur 17 images seulement.
 - Clips trop courts : à 17 images au lieu de 121, les couleurs sont fausses. Garder 121 images.
 - Images : une scène en 512 x 896, très propre. Seul défaut vu : le téléphone est face visible alors que la description disait face cachée.
 - Panne trouvée et corrigée : le réglage rapide de la carte T4 (float16) donnait une image noire. Le carnet divise maintenant par 32 la sortie des couches en cause. L'image est revenue, quasi identique à celle du calcul de référence.
 - Carnet des clips avec un faux Drive et de petits modèles : script non validé refusé, seuls les plans « clip » manquants sont fabriqués, une relance ne refait rien. Le carnet des images partage ce code ; ses étapes ont été jouées en essai libre, pas sur une fiche.
+- Images sur le vrai Colab de Djalil, le 22 décembre : deux scènes en 864 x 1536, nettes, rangées dans Drive avec le journal. La pluie au crépuscule est sortie en bleu : la scène d'essai demande maintenant des tons bruns et or.
 
 ## Pas encore prouvé
-- Rien n'a tourné sur une vraie carte T4 : ni la mémoire, ni le temps. Estimation à vérifier au premier clip : 2 à 4 minutes en 448 x 832, 5 à 10 minutes en 704 x 1280, plus 10 à 20 minutes de téléchargement par session. Une image : environ une minute.
-- L'accès réel à Google Drive depuis le carnet : simulé ici par un dossier.
+- Les clips n'ont pas encore tourné sur une vraie carte T4 : ni la mémoire, ni le temps. Estimation à vérifier au premier clip : 2 à 4 minutes en 448 x 832, 5 à 10 minutes en 704 x 1280, plus 10 à 20 minutes de téléchargement par session. Une image : environ une minute.
 - La qualité soignée (704 x 1280) n'a pas été essayée.
-- Un clip et une image seulement ont été regardés : la qualité des autres scènes reste à juger.
+- Un clip et trois images seulement ont été regardés : la qualité des autres scènes reste à juger.

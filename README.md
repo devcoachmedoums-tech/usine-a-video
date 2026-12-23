@@ -35,7 +35,8 @@ Texte : Texte d'essai numéro deux.
 ```
 
 - `Partie` est libre. La structure des scripts viendra de Djalil : elle n'est ni écrite ni supposée ici.
-- `Image` décrit ce qu'on voit, en anglais (les modèles le comprennent mieux), sans visage ni texte à lire.
+- `Image` décrit ce qu'on voit, en anglais (les modèles le comprennent mieux), sans visage ni texte à lire. Pour rester dans les couleurs de
+  DOUMS, termine par `warm brown and gold color palette` : sans ça, un soir ou une pluie peut sortir en bleu.
 - `Texte` est affiché en sous-titres, et dit si une voix est posée.
 - Un clip dure 6 secondes au plus. Le total doit tomber à 10 % près de la durée demandée. Un texte trop long pour son plan est refusé.
 - Changer un mot, une image ou une durée après la validation l'annule : il faut relire et valider de nouveau.
@@ -108,5 +109,5 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
 - Une vraie image et un vrai clip, faits par ces modèles, enchaînés par un fondu dans le montage.
 - Les carnets d'images et de clips : refus d'un script non validé, choix des plans, reprise. Les deux modèles ont calculé une vraie image
   et un vrai clip, mais sur processeur.
-- Pas encore essayé : la carte T4 de Colab et son temps réel, la qualité soignée des clips, le vrai Google Drive, une
-  vraie voix. Détail : `docs/RESULTATS-IA.md`.
+- Le carnet des images, sur le vrai Google Colab de Djalil, le 22 décembre 2026 : deux images de 864 x 1536, rangées dans son Google Drive.
+- Pas encore essayé : les clips sur Colab et leur temps réel, leur qualité soignée, une vraie voix. Détail : `docs/RESULTATS-IA.md`.
