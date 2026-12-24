@@ -1,23 +1,45 @@
-"""Fabrique les carnets d'images et de clips. Ce qui est commun aux deux n'est écrit qu'une fois, ici.
+"""Fabrique les carnets d'images, de clips et de b-rolls. Ce qui est commun n'est écrit qu'une fois, ici.
 
-Le contrôle du script (usine/projet.py) est recopié dedans : à relancer après chaque changement.
+Le contrôle du script (usine/projet.py) et celui de la demande (usine/demande.py) sont recopiés dedans : à relancer après chaque changement.
     python3 outils/carnets_ia.py
 """
 
 import json
 from pathlib import Path
+from textwrap import indent
 
 RACINE = Path(__file__).resolve().parent.parent
 CONTROLE = (RACINE / "usine/projet.py").read_text(encoding="utf-8").rstrip()
+DEMANDE = (RACINE / "usine/demande.py").read_text(encoding="utf-8").rstrip()
 DIFFUSERS, TRANSFORMERS = "0.43.0", "5.27.1"
 
-def carnet(nom, t):
+def cellules():
     c = []
     def md(s): c.append({"cell_type": "markdown", "metadata": {}, "source": s.strip()})
     def code(s, cache=True):
         x = {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": s.strip()}
         if cache: x["metadata"]["cellView"] = "form"
         c.append(x)
+    return c, md, code
+
+def relie(nom, c):
+    for i, x in enumerate(c):
+        x["id"] = f"etape-{i}"
+    nb = {
+        "cells": c,
+        "metadata": {
+            "accelerator": "GPU",
+            "colab": {"provenance": [], "gpuType": "T4", "name": nom},
+            "kernelspec": {"name": "python3", "display_name": "Python 3"},
+            "language_info": {"name": "python"},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+    return json.dumps(nb, ensure_ascii=False, indent=1) + "\n"
+
+def carnet(nom, t):
+    c, md, code = cellules()
     md(f"""
 # Usine à vidéo : fabriquer les {t['noms']}
 
@@ -167,20 +189,7 @@ print("Terminé.")
 
 {t['credits']}
 """)
-    for i, x in enumerate(c):
-        x["id"] = f"etape-{i}"
-    nb = {
-        "cells": c,
-        "metadata": {
-            "accelerator": "GPU",
-            "colab": {"provenance": [], "gpuType": "T4", "name": nom},
-            "kernelspec": {"name": "python3", "display_name": "Python 3"},
-            "language_info": {"name": "python"},
-        },
-        "nbformat": 4,
-        "nbformat_minor": 5,
-    }
-    return json.dumps(nb, ensure_ascii=False, indent=1) + "\n"
+    return relie(nom, c)
 
 S = [("Rupture", "A switched-off smartphone with a dark screen on a wooden bedside table at night, warm lamp light, soft shadows, brown and gold color palette{0}, cinematic, shallow depth of field", "slow camera push in"),
  ("Rupture", "Rain running down a window in the evening, warm amber street lights blurred behind the glass, brown and gold color palette{0}, melancholic and calm, cinematic", "static camera"),
@@ -360,7 +369,305 @@ print(len(faites), "image(s). Au plus 24 sont montrées ici, le reste est dans D
  credits="Modèle : [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), licence Apache 2.0.")
 CARNETS = {"2-images.ipynb": images, "3-clips.ipynb": clips}
 
+# ---------------------------------------------------------------- Les b-rolls d'une vidéo déjà tournée
+# La demande vient de l'application « Montage vidéo », validée par un clic de DOUMS : elle remplace ici le script validé.
+# Un carnet à part : on colle, on clique « Tout exécuter », et rien d'autre. Les modèles, eux, sont ceux des deux autres.
+BROLLS = "4-b-rolls.ipynb"
+
+def carnet_brolls():
+    c, md, code = cellules()
+    md("""
+# Usine à vidéo : fabriquer les b-rolls
+
+Les images de film qui se posent sur ce que dit DOUMS, dans l'application de montage.
+
+1. **Colle** ta demande dans la case juste en dessous. Le bouton « Copier la demande » est dans l'application.
+2. Menu *Exécution*, puis **Tout exécuter**. Accepte l'accès à ton Drive quand Google le demande.
+3. À la fin, un fichier **b-rolls-….zip** se télécharge : dépose-le n'importe où dans l'application.
+
+Compte une vingtaine de minutes de préparation, puis à peu près une minute par image. Garde l'onglet ouvert.
+
+**Si Google coupe :** rouvre ce carnet, laisse la case vide et clique *Tout exécuter*. Il reprend la dernière demande où elle en était.
+
+Toutes les personnes sont inventées. Regarde chaque image avant de publier, et coche l'étiquette IA d'Instagram.
+""")
+    code("""
+#@title 1. Colle ta demande ici
+DEMANDE = "" #@param {type:"string"}
+#@markdown Le plus beau d'abord. S'il ne tient pas sur ta carte, le carnet passe tout seul à l'autre.
+MODELE = "FLUX.2 klein (le plus beau, pas encore essayé sur ta carte)" #@param ["FLUX.2 klein (le plus beau, pas encore essayé sur ta carte)", "Z-Image-Turbo (déjà prouvé sur ta carte)"]
+
+""" + DEMANDE + """
+
+
+try:
+    RECUE = lire_demande(DEMANDE) if DEMANDE.strip() else None
+except DemandeRefusee as refus:
+    raise SystemExit(str(refus))
+if RECUE:
+    print(f"Demande {RECUE['id']} bien reçue : {len(RECUE['images'])} image(s), dont {sum(i['anime'] for i in RECUE['images'])} à animer.")
+else:
+    print("La case est vide : je cherche dans ton Drive la dernière demande pas finie.")
+""")
+    code(f"""
+#@title 2. Préparer la machine et le dossier (environ 2 minutes)
+import csv, gc, html, io, os, shutil, subprocess, sys, time
+import torch
+from google.colab import drive, files
+
+drive.mount("/content/drive")
+RACINE = Path("/content/drive/MyDrive/usine-a-video/b-rolls")
+FAITE = RECUE or derniere(RACINE)
+if not FAITE:
+    raise SystemExit("Rien à reprendre : toutes tes demandes sont finies. Colle une nouvelle demande dans la case de l'étape 1.")
+DOSSIER = ranger(RACINE, FAITE)
+largeur, hauteur = FAITE["format"]
+DESSINS, ANIMES = manquantes(DOSSIER, FAITE), a_animer(DOSSIER, FAITE)
+print(f"Demande {{FAITE['id']}} : {{len(DESSINS)}} image(s) à fabriquer sur {{len(FAITE['images'])}}, {{len(ANIMES)}} à animer.")
+
+CARTE = "cuda"
+if DESSINS or ANIMES:
+    if not torch.cuda.is_available():
+        raise SystemExit("Pas de carte graphique. Menu Exécution, Modifier le type d'exécution, T4 GPU, puis Tout exécuter. "
+                         "Si Google refuse, le quota gratuit est atteint : réessaie demain, rien n'est perdu.")
+    carte = torch.cuda.get_device_properties(0)
+    print(f"Carte : {{carte.name}}, {{carte.total_memory / 1e9:.0f}} Go")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "diffusers=={DIFFUSERS}", "transformers=={TRANSFORMERS}",
+                    "accelerate", "pillow", {clips['paquets']}], check=True)
+""")
+    code("""
+#@title 3. Les modèles
+def vider():
+    gc.collect()
+    torch.cuda.empty_cache()
+
+def liberer(depot):
+    # Le disque de Colab ne tient pas tous les modèles à la fois : celui qui a fini s'en va.
+    from huggingface_hub.constants import HF_HUB_CACHE
+    shutil.rmtree(Path(HF_HUB_CACHE) / ("models--" + depot.replace("/", "--")), ignore_errors=True)
+
+# Black Forest Labs, licence Apache 2.0 : usage commercial permis. Version figée. Seul le petit modèle (4B) est libre, pas le 9B.
+KLEIN = dict(pretrained_model_name_or_path="black-forest-labs/FLUX.2-klein-4B", revision="e7b7dc27f91deacad38e78976d1f2b499d76a294")
+
+def charger_klein():
+    from diffusers import Flux2KleinPipeline, Flux2Transformer2DModel
+    from transformers import Qwen3ForCausalLM
+    # D'abord le modèle qui lit les descriptions, seul sur la carte, puis on l'enlève.
+    encodeur = Qwen3ForCausalLM.from_pretrained(**KLEIN, subfolder="text_encoder", dtype=torch.bfloat16, device_map=CARTE)
+    lecture = Flux2KleinPipeline.from_pretrained(**KLEIN, transformer=None, vae=None, text_encoder=encodeur)
+    textes = {}
+    with torch.no_grad():
+        for description in {plan["description"] for plan in A_FAIRE}:
+            textes[description] = lecture.encode_prompt(description, device=CARTE, max_sequence_length=256)[0].cpu()
+    del encodeur, lecture
+    vider()
+    # Ensuite le modèle qui dessine, dans le format de ses auteurs : plus lent sur une T4, mais sans risque d'image noire.
+    dessinateur = Flux2Transformer2DModel.from_pretrained(**KLEIN, subfolder="transformer", torch_dtype=torch.bfloat16, device_map=CARTE)
+    atelier = Flux2KleinPipeline.from_pretrained(**KLEIN, transformer=dessinateur, text_encoder=None, tokenizer=None, torch_dtype=torch.float32)
+    atelier.vae.to(CARTE)
+    atelier.vae.enable_tiling()
+    atelier.set_progress_bar_config(disable=True)
+
+    @torch.no_grad()
+    def dessiner(description, graine):
+        points = atelier(prompt_embeds=textes[description].to(CARTE), width=largeur, height=hauteur, num_inference_steps=4,
+                         guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(graine), output_type="latent").images
+        # Les couleurs se calculent en pleine précision : la T4 ne sait pas le faire dans l'autre format.
+        return atelier.image_processor.postprocess(atelier.vae.decode(points.float(), return_dict=False)[0])[0]
+    return dessiner
+
+def charger_z():
+    global atelier, dessinateur, TEXTES, CALCUL
+    from diffusers import ZImagePipeline, ZImageTransformer2DModel
+    from transformers import AutoModel
+""" + indent(images["charger"].strip(), "    ") + """
+    atelier.set_progress_bar_config(disable=True)
+
+    def dessiner(description, graine):
+        return atelier(prompt_embeds=[TEXTES[description].to(CARTE, CALCUL)], width=largeur, height=hauteur, num_inference_steps=9,
+                       guidance_scale=0.0, generator=torch.Generator("cpu").manual_seed(graine)).images[0]
+    return dessiner
+
+def charger_clips():
+    global transformeur, decodeur, TEXTES
+    import ftfy
+    from diffusers import AutoencoderKLWan, WanTransformer3DModel
+    from transformers import AutoTokenizer, UMT5EncoderModel
+""" + indent(clips["charger"].strip(), "    ") + """
+
+CHARGEURS = {"FLUX.2 klein": charger_klein, "Z-Image-Turbo": charger_z}
+DEPOTS = {"FLUX.2 klein": "black-forest-labs/FLUX.2-klein-4B", "Z-Image-Turbo": "Tongyi-MAI/Z-Image-Turbo"}
+print("Prêt.")
+""")
+    code("""
+#@title 4. Fabriquer les images (téléchargement : 10 à 20 minutes, puis environ une minute par image)
+def noter(nom, description, graine, secondes, modele):
+    journal = DOSSIER / "journal-ia.csv"
+    neuf = not journal.exists()
+    with journal.open("a", newline="", encoding="utf-8-sig" if neuf else "utf-8") as f:
+        ligne = csv.writer(f, delimiter=";")
+        if neuf:
+            ligne.writerow(["date", "fichier", "description", "graine", "secondes de calcul", "origine"])
+        ligne.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), nom, description, graine, round(secondes), f"Fabriqué par une IA ({modele})"])
+
+def deposer(brouillon, fichier):
+    # Copie sous un nom provisoire : un fichier coupé en route ne passe jamais pour une image finie.
+    provisoire = fichier.with_name(fichier.name + ".part")
+    shutil.copyfile(brouillon, provisoire)
+    os.replace(provisoire, fichier)
+    Path(brouillon).unlink()
+
+def essayer(dessiner, plan):
+    # Deux essais au plus, pour une image vide ou une scène sortie en bleu : l'or de DOUMS n'a pas de bleu. On garde la moins bleue.
+    essais = []
+    for graine in (plan["graine"], plan["graine"] + 1):
+        dessin = dessiner(plan["description"], graine).convert("RGB")
+        sombre, clair = dessin.convert("L").getextrema()
+        rouge, _, bleu = dessin.resize((1, 1), 4).getpixel((0, 0))
+        if clair - sombre >= 8:
+            essais.append((bleu - rouge, graine, dessin))
+            if bleu <= rouge:
+                break
+    if not essais:
+        raise RuntimeError("l'image sort vide")
+    _, graine, dessin = min(essais, key=lambda e: e[0])
+    return dessin, graine
+
+def fabriquer_tout(modele):
+    dessiner = CHARGEURS[modele]()
+    vider()
+    print(modele, "est prêt.")
+    for numero, plan in enumerate(A_FAIRE, 1):
+        debut, nom = time.time(), f"{plan['id']}.jpg"
+        dessin, graine = essayer(dessiner, plan)
+        brouillon = Path("/tmp") / nom
+        dessin.save(brouillon, "JPEG", quality=95, subsampling=0)
+        deposer(brouillon, DOSSIER / nom)
+        secondes = time.time() - debut
+        noter(nom, plan["description"], graine, secondes, modele)
+        print(f"{numero}/{len(A_FAIRE)}  {nom}  en {secondes / 60:.1f} min. Reste environ {secondes * (len(A_FAIRE) - numero) / 60:.0f} min.")
+        vider()
+
+ORDRE = list(CHARGEURS) if MODELE.startswith("FLUX") else ["Z-Image-Turbo"]
+for rang, modele in enumerate(ORDRE):
+    A_FAIRE = manquantes(DOSSIER, FAITE)
+    if not A_FAIRE:
+        break
+    rate = None
+    try:
+        fabriquer_tout(modele)
+    except Exception as panne:
+        rate = f"{type(panne).__name__} : {str(panne)[:300]}"
+    vider()
+    if rate:
+        print(f"{modele} n'y arrive pas ici ({rate}).")
+        if modele == ORDRE[-1]:
+            raise SystemExit("Je m'arrête là. Les images déjà faites sont dans ton Drive. Menu Exécution, Redémarrer la session et tout exécuter : "
+                             "ça reprend où c'était. Si ça recommence, garde une capture de la ligne au-dessus : elle dit la cause.")
+        print("Je passe tout seul à l'autre modèle.")
+        liberer(DEPOTS[modele])
+if not manquantes(DOSSIER, FAITE):
+    print("Toutes les images sont là.")
+""")
+    code("""
+#@title 5. Animer les images choisies (seulement si tu l'as demandé ; c'est un essai)
+# Le modèle du carnet 3, avec l'image comme première vue, et sa longueur : plus court, il sort de fausses couleurs.
+IMAGES, IMAGES_PAR_SECONDE = 121, 24
+PASSAGES = [1000, 757, 522]
+
+@torch.no_grad()
+def animer(depart, texte, graine):
+    # depart : l'image, valeurs de -1 à 1, forme (1, 3, 1, hauteur, largeur).
+    grand, petit = depart.shape[-2:]
+    hasard = torch.Generator("cpu").manual_seed(graine)
+    moyenne = torch.tensor(decodeur.config.latents_mean, device=CARTE).view(1, -1, 1, 1, 1)
+    ecart = torch.tensor(decodeur.config.latents_std, device=CARTE).view(1, -1, 1, 1, 1)
+    premiere = (decodeur.encode(depart.to(CARTE, decodeur.dtype)).latent_dist.mode().float() - moyenne) / ecart
+    forme = (1, decodeur.config.z_dim, (IMAGES - 1) // 4 + 1, grand // 16, petit // 16)
+    bruit = lambda: torch.randn(forme, generator=hasard).to(CARTE)
+    # Chaque morceau de la première vue est annoncé déjà fini (0), les autres au niveau de bruit du passage.
+    libre = torch.ones(forme[2:], device=CARTE)
+    libre[0] = 0
+    libre = libre[:, ::2, ::2].flatten()[None]
+    image, texte = bruit(), texte.to(CARTE, torch.float16)
+    for rang, passage in enumerate(PASSAGES):
+        image[:, :, :1] = premiere
+        prevision = transformeur(hidden_states=image.half(), timestep=libre * passage, encoder_hidden_states=texte, return_dict=False)[0].float()
+        image = image - passage / 1000 * prevision
+        if rang + 1 < len(PASSAGES):
+            suivant = PASSAGES[rang + 1] / 1000
+            image = (1 - suivant) * image + suivant * bruit()
+    image[:, :, :1] = premiere
+    vider()
+    video = decodeur.decode((image * ecart + moyenne).to(decodeur.dtype), return_dict=False)[0][0]
+    if not torch.isfinite(video).all():
+        raise RuntimeError("le clip sort vide")
+    return ((video.float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 3, 0).cpu().numpy()
+
+def animer_tout():
+    import imageio, numpy
+    from PIL import Image, ImageOps
+    charger_clips()
+    vider()
+    for numero, plan in enumerate(A_FAIRE, 1):
+        debut, nom = time.time(), f"{plan['id']}.mp4"
+        fixe = ImageOps.fit(Image.open(DOSSIER / f"{plan['id']}.jpg").convert("RGB"), (448, 832))
+        depart = torch.from_numpy(numpy.asarray(fixe).copy()).permute(2, 0, 1)[None, :, None].float() / 127.5 - 1
+        vues = animer(depart, TEXTES[plan["description"]], plan["graine"])
+        brouillon = Path("/tmp") / nom
+        imageio.mimwrite(brouillon, vues, fps=IMAGES_PAR_SECONDE, codec="libx264", quality=8, macro_block_size=1)
+        deposer(brouillon, DOSSIER / nom)
+        noter(nom, plan["description"], plan["graine"], time.time() - debut, "FastWan 2.2 5B")
+        print(f"{numero}/{len(A_FAIRE)}  {nom}  en {(time.time() - debut) / 60:.1f} min.")
+        vider()
+
+A_FAIRE = [dict(plan, description=f"{plan['description']}. {plan['mouvement']}") for plan in a_animer(DOSSIER, FAITE)]
+if A_FAIRE:
+    try:
+        for depot in DEPOTS.values():
+            liberer(depot)
+        animer_tout()
+    except Exception as panne:
+        # L'image fixe reste : l'application la fait déjà bouger doucement. Un clip raté n'arrête donc rien.
+        print(f"Les clips n'ont pas pu se faire ({type(panne).__name__} : {str(panne)[:300]}). Tes images fixes suffisent, je continue.")
+else:
+    print("Rien à animer.")
+""")
+    code("""
+#@title 6. Récupérer le fichier .zip
+if manquantes(DOSSIER, FAITE):
+    raise SystemExit("Il manque encore des images. Menu Exécution, puis Tout exécuter : ça reprend où c'était.")
+paquet = Path("/tmp") / nom_du_zip(FAITE)
+dedans = emballer(DOSSIER, FAITE, paquet)
+shutil.copyfile(paquet, DOSSIER / (paquet.name + ".part"))
+os.replace(DOSSIER / (paquet.name + ".part"), DOSSIER / paquet.name)
+
+from IPython.display import HTML, display
+from PIL import Image
+blocs = []
+for nom in [n for n in dedans if n.endswith(".jpg")][:24]:
+    vignette = Image.open(DOSSIER / nom).convert("RGB")
+    vignette.thumbnail((360, 640))
+    tampon = io.BytesIO()
+    vignette.save(tampon, "JPEG", quality=85)
+    blocs.append(f'<img style="width:150px;border-radius:8px" alt="{html.escape(nom)}" src="data:image/jpeg;base64,{base64.b64encode(tampon.getvalue()).decode()}">')
+display(HTML('<div style="display:flex;flex-wrap:wrap;gap:8px">' + "".join(blocs) + "</div>"))
+files.download(str(paquet))
+print(f"C'est fini : {len(dedans)} fichier(s) dans {paquet.name}. Dépose ce .zip n'importe où dans l'application.")
+print(f"Rien ne s'est téléchargé ? Il est aussi dans ton Drive : usine-a-video / b-rolls / {FAITE['id']}.")
+""")
+    md("""
+**Quand tu as fini :** menu *Exécution*, puis *Déconnecter et supprimer l'environnement d'exécution*. Cela rend la carte et ménage ton quota gratuit. Tes images restent dans Drive.
+
+**Une image ne te plaît pas ?** Dans l'application, clique « Une autre » ou « Jamais celle-là ». Pour en fabriquer de nouvelles, fais une nouvelle demande.
+
+Modèles, tous sous licence Apache 2.0, usage commercial permis : [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [FastWan 2.2 5B](https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers).
+""")
+    return relie(BROLLS, c)
+
 if __name__ == "__main__":
     for nom, contenu in CARNETS.items():
         (RACINE / "colab" / nom).write_text(carnet(nom, contenu), encoding="utf-8")
         print("Écrit :", nom)
+    (RACINE / "colab" / BROLLS).write_text(carnet_brolls(), encoding="utf-8")
+    print("Écrit :", BROLLS)

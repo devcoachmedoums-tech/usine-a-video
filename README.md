@@ -2,6 +2,7 @@
 
 Fabrique des vidéos verticales pour le compte Instagram de DOUMS : un script validé, des images et des clips faits par des modèles
 libres sur Google Colab, puis un montage avec sous-titres, voix et musique. Durée réglable, une minute visée.
+Fabrique aussi les b-rolls de l'application « Montage vidéo de DOUMS » : des images de film posées sur une vidéo qu'il a déjà tournée.
 
 Rien ne se publie d'ici, rien ne se paie d'ici, et aucun plan ne se fabrique avant la validation du script.
 
@@ -16,6 +17,33 @@ Rien ne se publie d'ici, rien ne se paie d'ici, et aucun plan ne se fabrique ava
 
 Pour ouvrir un carnet : Google Colab, Fichier, Importer le notebook, puis choisir le fichier `.ipynb`. C'est une personne qui le lance,
 à chaque fois : ni agent permanent, ni astuce pour garder une session ouverte.
+
+## Les b-rolls d'une vidéo déjà tournée
+
+Un seul carnet, `colab/4-b-rolls.ipynb`, sans fiche ni script. L'application de montage écrit la demande, le carnet fabrique, et le
+fichier `.zip` revient dans l'application, qui pose chaque image sur sa phrase.
+
+1. Dans l'application, « Fabriquer des b-rolls pour cette vidéo », puis « Je valide ces images et je copie la demande ».
+2. « Ouvrir le carnet », coller la demande dans la case du haut.
+3. Menu *Exécution*, *Tout exécuter*, et accepter l'accès au Drive.
+4. Déposer le `.zip` téléchargé n'importe où dans l'application.
+
+Si Google coupe : rouvrir le carnet, laisser la case vide, *Tout exécuter*. Il reprend la dernière demande pas finie du Drive, dossier
+`usine-a-video/b-rolls/<demande>/`. Ce qui est déjà fait n'est pas refait, et une demande finie rend son `.zip` sans rien recalculer.
+
+**Pourquoi ce carnet ne demande pas de script validé.** La règle « aucun plan sans script validé » (`projet.exiger_valide`) protège les vidéos
+fabriquées de bout en bout. Ici, DOUMS a déjà tourné et monté sa vidéo : les images ne sont qu'un décor. L'accord est donc un autre clic,
+tout aussi obligatoire : la demande porte `valide_le`, l'instant où DOUMS a validé la liste des images dans l'application, et le carnet
+refuse une demande sans lui (`usine/demande.py`). Ce carnet n'ouvre aucun passage vers les vidéos fabriquées : ses images vont dans
+`b-rolls`, un dossier que le montage de ce dépôt ne lit jamais. L'empreinte du bloc sert à voir un texte mal copié ; ce n'est pas une signature.
+
+**Ce que la demande contient** : pour chaque image, un identifiant, une description en anglais tirée d'une table de scènes écrites à
+l'avance (personnes inventées, tons bruns et or à la fin), et une graine. Jamais les paroles de la vidéo, jamais un nom. Le carnet le
+revérifie : soixante images au plus, lettres sans accent seulement, et la fin « warm brown and gold color palette » obligatoire.
+
+**Deux modèles, le plus beau d'abord** : FLUX.2 klein 4B, puis Z-Image-Turbo. Si le premier ne tient pas sur la carte, le carnet passe
+tout seul au second, déjà prouvé sur le Colab de Djalil. Une image vide ou bleue est refaite une fois. En option, les images choisies
+sont animées avec le modèle du carnet 3, l'image servant de première vue : c'est un essai, et l'image fixe reste s'il échoue.
 
 ## Un script
 
@@ -75,13 +103,14 @@ ce que Drive ne fait pas proprement. Dans les deux cas, la base ne garde que la 
 
 ## Règles
 
-- Seulement des modèles permis en usage commercial. Retenus, tous deux sous licence Apache 2.0 : `Tongyi-MAI/Z-Image-Turbo` pour les
-  images, `FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers` pour les clips. À ne pas prendre : `Qwen-Image-2.1` et
-  `quanhaol/Wan2.2-TI2V-5B-Turbo`, interdits en usage commercial.
-- Aucune personne réelle, aucun faux témoignage, aucune donnée de cliente.
+- Seulement des modèles permis en usage commercial. Retenus, tous sous licence Apache 2.0 : `Tongyi-MAI/Z-Image-Turbo` pour les
+  images, `black-forest-labs/FLUX.2-klein-4B` pour les b-rolls, `FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers` pour les clips. À ne
+  pas prendre : `Qwen-Image-2.1`, `quanhaol/Wan2.2-TI2V-5B-Turbo` et `FLUX.2-klein-9B`, interdits en usage commercial.
+- Aucune personne réelle, aucun faux témoignage, aucune donnée de cliente. Les visages des b-rolls sont inventés.
 - Une musique ne se pose qu'avec sa licence écrite dans la fiche.
 - À la publication, coche l'étiquette d'Instagram pour l'IA. Elle est [demandée pour une vidéo réaliste](https://help.instagram.com/761121959519495) ;
   sans elle, [la vidéo n'est plus recommandée](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/) aux nouvelles personnes.
+  Depuis le 2 décembre 2026, [les images trop vraies comptent aussi](https://petapixel.com/2026/12/03/ai-generated-photos-that-look-real-now-require-a-label-on-instagram/) : un b-roll réaliste suffit.
   L'étiquette elle-même ne fait pas baisser la portée.
 - Aucune clé dans le dépôt. Ce dépôt n'est pas relié à Vercel.
 
@@ -96,7 +125,7 @@ python3 -m usine valider videos/essai-technique --par Prénom --relu --aucune-pe
 python3 -m usine monter videos/essai-technique
 
 python3 outils/carnet.py       # refait le carnet 1 après un changement dans usine/
-python3 outils/carnets_ia.py   # refait les carnets d'images et de clips
+python3 outils/carnets_ia.py   # refait les carnets d'images, de clips et de b-rolls
 python3 -m unittest            # les essais, sans réseau ni modèle
 ```
 
@@ -111,5 +140,9 @@ La police est Montserrat, sous licence libre OFL (`usine/polices/OFL.txt`).
   et un vrai clip, mais sur processeur.
 - Le carnet des images, sur le vrai Google Colab de Djalil, le 22 décembre 2026 : deux images de 864 x 1536, rangées dans son Google Drive.
 - Le carnet des clips, sur le même Colab, le 23 décembre : un clip de 5 secondes en 2,6 minutes, qualité rapide.
-- Pas encore essayé : les carnets d'images et de clips sur une vraie fiche, le carnet 1 sur le vrai Colab, la qualité soignée des clips,
+- Le carnet des b-rolls, joué ici de bout en bout avec un faux Drive et de faux modèles : demande écrite par l'application, refus sans
+  validation, coupure et reprise, relais du second modèle, `.zip` relu par l'application. Le code des modèles a tourné avec de tout petits
+  modèles aux poids tirés au hasard : les étapes s'enchaînent, ça ne dit rien de la qualité ni de la place sur une vraie carte.
+- Pas encore essayé : le carnet des b-rolls sur le vrai Colab (FLUX.2 klein n'a jamais tourné sur une carte T4 d'ici, ni l'animation à
+  partir d'une image), les carnets d'images et de clips sur une vraie fiche, le carnet 1 sur le vrai Colab, la qualité soignée des clips,
   une vraie voix. Détail : `docs/RESULTATS-IA.md`.
